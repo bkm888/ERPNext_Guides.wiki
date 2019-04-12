@@ -46,21 +46,21 @@ From this point forward there will be many references to the “default user acc
 
 On the primary server perform the following commands from the default user account.
 
-> mkdir /home/def_user/bin
-> mkdir /home/def_user/backup
-> mkdir /home/def_user/backup/current
-> mkdir /home/def_user/backup/last
-> mkdir /home/def_user/backup/bk_wip
+`mkdir /home/def_user/bin`
+`mkdir /home/def_user/backup`
+`mkdir /home/def_user/backup/current`
+`mkdir /home/def_user/backup/last`
+`mkdir /home/def_user/backup/bk_wip`
 
 You now have a simple directory structure for holding your backup files on the primary server and easily managing them.
 
-[NOTE: If you are reading this after having already implemented the first version of the PMBS (PoorMan’s Backup System) then you will notice the directories that hold the data are named slightly different. That is a deliberate attempt to allow you to build and test this newer version without tearing down what you already have running. The old one continues to run until you are ready to delete it in favor of the new version ]
+[**NOTE:** If you are reading this after having already implemented the first version of the PMBS (PoorMan’s Backup System) then you will notice the directories that hold the data are named slightly different. That is a deliberate attempt to allow you to build and test this newer version without tearing down what you already have running. The old one continues to run until you are ready to delete it in favor of the new version ]
 
 The /home/def_user/bin directory is where the executable scripts you generate in the next step will be stored. In order for them to be functional, you have to tell the system that the executable scripts in this directory can be run without specifying the directory path to the script.
 
 To do this run the following command:
 
-export PATH=$PATH:/home/def_user/bin
+`export PATH=$PATH:/home/def_user/bin`
 
 Now it will not matter where you are in the directory structure, if you type the name of the script file it will run as it it were a regular linux command. :grin:
 
@@ -68,28 +68,28 @@ Now it will not matter where you are in the directory structure, if you type the
 
 Use the nano editor and create the following file named ‘bkup_cycle’ in the new /bin directory
 
-#!/bin/bash
-#
-# This script performs one backup cycle. 
+`#!/bin/bash`
+`#`
+`# This script performs one backup cycle. `
 
-rm -f -r /home/def_user/backup/bk_wip/*
+`rm -f -r /home/def_user/backup/bk_wip/*`
 
-mv /home/def_user/backup/current/*.tar.gz /home/ def_user /backup/last/
+`mv /home/def_user/backup/current/*.tar.gz /home/ def_user /backup/last/`
 
-find /home/def_user/backup/last -maxdepth 1 -type f -name "*.tar.gz" -print0 | xargs -r0 ls -t | tail -n +16 | tr '\n' '\0' | xargs -r0 rm
+`find /home/def_user/backup/last -maxdepth 1 -type f -name "*.tar.gz" -print0 | xargs -r0 ls -t | tail -n +16 | tr '\n' '\0' | xargs -r0 rm`
 
-mysqldump -u root –pMySQLpassword 1bd3e0294da19198 | gzip > /home/def_user/backup/bk_wip/db_bkup.sql.gz
+`mysqldump -u root –pMySQLpassword 1bd3e0294da19198 | gzip > /home/def_user/backup/bk_wip/db_bkup.sql.gz`
 
-tar -czf /home/def_user/backup/bk_wip/pri-files.tar.gz -C /home/def_user/frappe-bench/sites/site1.local/private/files .
+`tar -czf /home/def_user/backup/bk_wip/pri-files.tar.gz -C /home/def_user/frappe-bench/sites/site1.local/private/files .`
 
-tar -czf /home/def_user/backup/bk_wip/pub-files.tar.gz -C /home/def_user/frappe-bench/sites/site1.local/public/files .
+`tar -czf /home/def_user/backup/bk_wip/pub-files.tar.gz -C /home/def_user/frappe-bench/sites/site1.local/public/files .`
 
-tar -czf /home/def_user/backup/current/"$(date '+%m%d-%H%M').tar.gz" -C /home/def_user/backup/bk_wip .
+`tar -czf /home/def_user/backup/current/"$(date '+%m%d-%H%M').tar.gz" -C /home/def_user/backup/bk_wip .`
 
-scp /home/def_user/backups/current/*.tar.gz def_user@192.168.222.111:/home/def_user/drop/
+`scp /home/def_user/backups/current/*.tar.gz def_user@192.168.222.111:/home/def_user/drop/`
 
-# This should complete the backup cycle
-# End
+`# This should complete the backup cycle`
+`# End`
 
 
 You are not out of the woods yet… You still have to make this new script file executable. To do this run the following command:
